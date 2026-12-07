@@ -5,9 +5,12 @@ from osv import osv, fields
 from minio_backend.fields import S3File
 from minio_backend.minio_backend import get_minio_client
 from minio.error import NoSuchKey
+from mock import patch
 import base64
 from slugify import slugify
 import six
+
+from .test_region import TestMinioRegion
 
 
 class MiniModel(osv.osv):
@@ -71,13 +74,10 @@ class TestMinioBackend(testing.OOTestCaseWithCursor):
         self.assertEqual(obj._columns['file'].get(cursor, obj, [obj_id], 'minio_model'), {obj_id: False})
 
     def test_raises_exception_if_not_configured(self):
-        from minio_backend.minio_backend import get_minio_client
         from tools import config
-        old_value = config.get('minio_endpoin')
-        config['minio_endpoint'] = None
-        with self.assertRaises(ValueError):
-            get_minio_client()
-        config['minio_endpoint'] = old_value
+        with patch.dict(config.options, {'minio_endpoint': None}):
+            with self.assertRaises(ValueError):
+                get_minio_client()
 
     def test_store_on_minio(self):
         cursor = self.cursor

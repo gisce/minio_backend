@@ -41,9 +41,7 @@ class S3File(fields.text):
     def set(self, cursor, obj, rid, name, value, user=None, context=None):
         if context is None:
             context = {}
-        client = get_minio_client()
-        if not client.bucket_exists(self.bucket):
-            client.make_bucket(self.bucket)
+        client = get_minio_client(self.bucket)
         for rid, oid in self.get_oids(cursor, obj, [rid], name).items():
             if not value and oid:
                 client.remove_object(self.bucket, oid)
@@ -83,9 +81,7 @@ class S3File(fields.text):
             values=None):
         if context is None:
             context = {}
-        client = get_minio_client()
-        if not client.bucket_exists(self.bucket):
-            client.make_bucket(self.bucket)
+        client = get_minio_client(self.bucket)
         res = self.get_oids(cursor, obj, ids, name)
         for rid, oid in res.items():
             if oid:
